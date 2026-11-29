@@ -1,7 +1,7 @@
 import express from 'express';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../services/BalancaService', () => ({
   default: {
@@ -29,11 +29,6 @@ const token = (perfil: 'admin' | 'conferente' = 'conferente') =>
   jwt.sign({ id: 9001, nome: 'Usuario de Teste', perfil }, secret, { expiresIn: '5m' });
 
 describe('API - disponibilidade e contratos públicos', () => {
-  it('expõe o health check apenas no processo principal (não faz parte do app de rotas isolado)', async () => {
-    // O health check é registrado em server.ts. O app isolado não o duplica.
-    expect(app).toBeDefined();
-  });
-
   it('rejeita login sem e-mail e senha antes de consultar o banco', async () => {
     const response = await request(app).post('/api/auth/login').send({});
     expect(response.status).toBe(400);
@@ -57,6 +52,7 @@ describe('API - disponibilidade e contratos públicos', () => {
     const response = await request(app).get('/api/balanca/peso');
     expect(response.status).toBe(200);
     expect(response.body).toHaveProperty('peso_gramas');
+    expect(response.body).toHaveProperty('timestamp');
   });
 });
 
@@ -75,7 +71,7 @@ describe('API - autenticação JWT', () => {
   ] as const;
 
   it.each(protectedEndpoints)('%s %s responde 401 sem token', async (method, endpoint) => {
-    const response = await request(app)[method](endpoint);
+    const response = await (request(app) as any)[method](endpoint);
     expect(response.status).toBe(401);
     expect(response.body).toHaveProperty('erro');
   });
@@ -120,6 +116,31 @@ describe('API - validação e comportamento de entrada', () => {
       .post('/api/auth/login')
       .set('Content-Type', 'application/json')
       .send('{json quebrado');
+    expect(response.status).toBe(400);
+  });
+
+
+  it('rejeita tentativa de conferência sem os campos obrigatórios antes de consultar o banco', async () => {
+    const response = await request(app)
+      .post('/api/conferencias/conferir')
+      .set('Authorization', `Bearer ${token('conferente')}`)
+      .send({});
+    expect(response.status).toBe(400);
+  });
+
+  it('rejeita cadastro de caixa sem os campos obrigatórios', async () => {
+    const response = await request(app)
+      .post('/api/parametrizacao/caixas')
+      .set('Authorization', `Bearer ${token('conferente')}`)
+      .send({ codigo_sku: 'CX-TESTE' });
+    expect(response.status).toBe(400);
+  });
+
+  it('rejeita cadastro de SKU com peso zero', async () => {
+    const response = await request(app)
+      .post('/api/parametrizacao/skus')
+      .set('Authorization', `Bearer ${token('conferente')}`)
+      .send({ codigo_sku: 'SKU-TESTE', nome_produto: 'Produto teste', peso_unitario_gramas: 0 });
     expect(response.status).toBe(400);
   });
 
