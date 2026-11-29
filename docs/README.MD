@@ -121,19 +121,19 @@ $$\text{Margem Máxima} = \text{Peso Esperado} \times (1 + \text{Tolerância})$$
 
 ## 📁 Estrutura do Repositório
 
-```text
-PI_ADS_Fatec_Euroart/
+```
+ADS_EuroartPI2026/
 ├── config/
-│   └── config.js              # Configuração do Sequelize CLI (dev e prod)
-├── docs/                      # Documentação completa de negócio e técnica
-│   ├── documentacao_DB.md     # Dicionário de dados e justificativas relacionais
-│   ├── entrevista.md          # Levantamento de requisitos e entrevista operacional
+│   └── config.js                  # Configuração do Sequelize CLI (dev e prod)
+├── docs/                          # Documentação completa de negócio e técnica
+│   ├── documentacao_DB.md         # Dicionário de dados e justificativas relacionais
+│   ├── entrevista.md              # Levantamento de requisitos e entrevista operacional
 │   ├── guia_de_deploy_e_producao.md # Passo a passo para implantação com PM2
 │   ├── integra_o_hardware_iot_esp32.md # Esquema de pinos e firmware do ESP32
-│   ├── README.MD              # Documentação de visão geral
-│   ├── referencia_da_api_rest.md # Especificação de rotas e payloads HTTP
+│   ├── README.MD                  # Documentação de visão geral
+│   ├── referencia_da_api_rest.md  # Especificação de rotas e payloads HTTP
 │   └── regras_de_negocio_e_fluxo_logistico.md # Fórmulas, máquinas de estado e ICMS
-├── migrations/                # Versionamento estrutural das tabelas SQL
+├── migrations/                    # Versionamento estrutural das tabelas SQL
 │   ├── 20260915010000-create-usuarios.js
 │   ├── 20260915010001-create-embalagens.js
 │   ├── 20260915010002-create-skus-produtos.js
@@ -144,21 +144,72 @@ PI_ADS_Fatec_Euroart/
 │   ├── 20260915010007-create-minutas.js
 │   ├── 20261011201111-create-regras-icms.js
 │   └── 20261101000002-create-logs-auditoria.js
-├── others/                    # Modelagens e diagramas do sistema
-│   ├── caso de uso.jpg        # Diagrama de Casos de Uso
-│   ├── diagrama de classes.jpg # Diagrama de Classes
-│   └── mer.jpg                # Modelo de Entidade e Relacionamento (MER)
-├── src/                       # Código-fonte da aplicação
+├── others/                        # Modelagens e diagramas do sistema
+│   ├── caso de uso.jpg            # Diagrama de Casos de Uso
+│   ├── diagrama de classes.jpg    # Diagrama de Classes
+│   └── mer.jpg                    # Modelo de Entidade e Relacionamento (MER)
+├── public/                        # Front-end estático (HTML, CSS e JS puro)
+│   ├── images/                    # Logotipos e imagens (euro.png, euroo.png)
+│   ├── index.html                 # Página inicial / dashboard
+│   ├── login.html                 # Tela de login
+│   ├── conferencia.html           # Tela de conferência bip a bip
+│   ├── historico.html             # Histórico de conferências
+│   ├── minutas.html               # Consulta e emissão de minutas
+│   ├── parametrizacao.html        # Cadastro de SKUs, caixas e regras
+│   ├── usuarios.html              # Gestão de usuários
+│   ├── auth.js                    # Controle de sessão/token no front-end
+│   ├── dashboard.js               # Lógica do dashboard
+│   ├── historico.js               # Lógica do histórico
+│   ├── login.js                   # Lógica do login
+│   ├── menu.js                    # Menu de navegação
+│   ├── parametrizacao.js          # Lógica da parametrização
+│   ├── script.js                  # Lógica da conferência
+│   ├── theme.js                   # Alternância de tema
+│   ├── frases.js                  # Mensagens/frases da interface
+│   ├── utils.js                   # Funções utilitárias compartilhadas
+│   ├── style.css                  # Estilos globais
+│   └── modal.css                  # Estilos dos modais
+├── src/                           # Código-fonte do back-end (TypeScript)
 │   ├── config/
-│   │   └── database.ts        # Conexão centralizada do Sequelize (com SSL para nuvem)
-│   └── ...                    # Controllers, Models, Routes e Services
-├── .env.example               # Modelo de variáveis de ambiente
-├── package.json               # Dependências e scripts do projeto
-├── tsconfig.json              # Configurações do compilador TypeScript
-└── README.md                  # Este arquivo
+│   │   └── database.ts            # Conexão centralizada do Sequelize (com SSL para nuvem)
+│   ├── controllers/               # Camada de entrada das requisições HTTP
+│   │   ├── AuthController.ts
+│   │   ├── BalancaController.ts
+│   │   ├── ConferenciaController.ts
+│   │   ├── ParametrizacaoController.ts
+│   │   └── UsuarioController.ts
+│   ├── middlewares/
+│   │   └── auth.ts                # Validação do JWT e controle de perfis (RBAC)
+│   ├── models/                    # Models Sequelize (entidades do banco)
+│   │   ├── CaixaEmbalagem.ts
+│   │   ├── Conferencia.ts
+│   │   ├── ItemPacote.ts
+│   │   ├── Pacote.ts
+│   │   ├── RegraCaixaSku.ts
+│   │   ├── RegraIcms.ts
+│   │   ├── Remessa.ts
+│   │   ├── SkuProduto.ts
+│   │   └── Usuario.ts
+│   ├── routes/                    # Definição das rotas da API
+│   │   ├── auth.routes.ts
+│   │   ├── balanca.routes.ts
+│   │   ├── conferencia.routes.ts
+│   │   ├── parametrizacao.routes.ts
+│   │   └── usuario.routes.ts
+│   ├── services/                  # Regras de negócio
+│   │   ├── AuthService.ts
+│   │   └── BalancaService.ts
+│   ├── tests/
+│   │   ├── api-security.test.ts   # Testes de segurança da API
+│   │   └── README.md              # Como executar os testes
+│   └── server.ts                  # Ponto de entrada da aplicação (Express)
+├── .env.example                   # Modelo de variáveis de ambiente
+├── .gitignore                     # Arquivos ignorados pelo Git
+├── package.json                   # Dependências e scripts do projeto
+├── package-lock.json              # Versões travadas das dependências
+├── tsconfig.json                  # Configurações do compilador TypeScript
+└── README.md                      # Este arquivo
 ```
-
----
 
 ## 📋 Pré-requisitos
 
